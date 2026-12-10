@@ -1,0 +1,402 @@
+/*
+  THE MUSEUM OF IMPOSSIBLE OBJECTS — second edition
+  VOICE   Quiet, dry, curatorial. The objects are loud; the building is not.
+  IDEA    A real museum: each room is a full-bleed painted wall, a vitrine of live
+          mathematics, and a printed wall label you could peel off.
+  PICTURE Every exhibit is computed live: raymarched plaster, 4D wire, glass, tiling.
+  COLOUR  One committed wall colour per room. Labels are always the same paper card.
+  TYPE    Fraunces (soft, slightly wonky serif) for names; Schibsted Grotesk for words.
+  LAYOUT  One room per screen. Title on the wall, label in the corner, object everywhere.
+*/
+
+:root {
+  --paper: #f3efe6;
+  --ink: #15130f;
+  --ink-soft: #4a463e;
+  --line: rgba(21, 19, 15, 0.16);
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Schibsted Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pad: clamp(18px, 3.6vw, 56px);
+  --head: 64px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+html {
+  background: var(--ink);
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.55 var(--sans);
+  color: var(--ink);
+  background: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+canvas, svg { display: block; }
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.skip {
+  position: fixed; left: 12px; top: -60px; z-index: 100;
+  background: var(--paper); color: var(--ink);
+  padding: 10px 14px; text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+/* ---------- Masthead ---------- */
+.masthead {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  height: var(--head);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 var(--pad);
+  color: var(--mast, var(--ink));
+  pointer-events: none;
+  transition: color .5s, opacity .8s;
+}
+/* a soft scrim in the current wall colour, so the masthead reads over busy exhibits */
+.masthead::before {
+  content: ""; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--mast-wall, transparent) 82%, transparent), transparent);
+  transition: background .5s;
+}
+.masthead > * { pointer-events: auto; }
+.brand {
+  display: inline-flex; align-items: center; gap: 12px;
+  text-decoration: none; min-height: 44px;
+  font: 500 14px/1.2 var(--sans); letter-spacing: 0.01em;
+}
+.brand svg { width: 46px; height: 22px; }
+.where {
+  display: flex; align-items: center; gap: 14px;
+  font: 400 14px/1.2 var(--sans);
+}
+.where__now { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.where__now b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.btn-rooms {
+  min-height: 40px; padding: 0 16px;
+  border: 1px solid currentColor; border-radius: 999px; background: transparent;
+  cursor: pointer;
+}
+
+/* ---------- Rooms ---------- */
+.room {
+  --wall: var(--paper);
+  --title: var(--ink);
+  --hint: var(--ink-soft);
+  position: relative;
+  min-height: 100svh;
+  background: var(--wall);
+  color: var(--title);
+  scroll-snap-align: start;
+  overflow: hidden;
+  isolation: isolate;
+}
+.stage {
+  position: absolute; inset: 0; z-index: 0;
+  touch-action: pan-y;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage.grab { cursor: grab; }
+.stage.grab:active { cursor: grabbing; }
+
+.wall-title {
+  position: absolute; z-index: 2;
+  left: var(--pad); top: calc(var(--head) + clamp(8px, 2vh, 24px));
+  max-width: min(15ch, 70vw);
+  font: 400 clamp(38px, 5.4vw, 84px)/0.98 var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wall-title small {
+  display: block; margin-bottom: 14px;
+  font: 500 14px/1.3 var(--sans); letter-spacing: 0.02em;
+  font-variation-settings: normal;
+  opacity: 0.8;
+}
+
+/* The wall label: the one constant object in the building */
+.placard {
+  position: absolute; z-index: 3;
+  left: var(--pad); bottom: var(--pad);
+  width: min(380px, calc(100% - 2 * var(--pad)));
+  padding: 22px 22px 20px;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 18px 40px -18px rgba(0,0,0,0.45);
+}
+.placard::before, .placard::after {
+  content: ""; position: absolute; top: 9px; width: 5px; height: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #9b968b 70%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+}
+.placard::before { left: 9px; }
+.placard::after { right: 9px; }
+.placard h3 {
+  font: 500 22px/1.15 var(--serif);
+  font-variation-settings: "opsz" 48, "SOFT" 30;
+  font-style: italic;
+}
+.placard .maker { margin-top: 4px; font-size: 14px; color: var(--ink-soft); }
+.placard dl {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 14px;
+  margin: 14px 0; padding: 10px 0; border-block: 1px solid var(--line);
+  font-size: 13px; line-height: 1.45;
+}
+.placard dt { color: var(--ink-soft); }
+.placard p { font-size: 15px; line-height: 1.5; }
+.placard .look { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+.placard .look b { color: var(--ink); font-weight: 600; }
+
+.controls {
+  position: absolute; z-index: 3;
+  right: var(--pad); bottom: var(--pad);
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+  max-width: min(520px, 60vw);
+}
+.chip {
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--title) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wall) 70%, transparent);
+  color: var(--title);
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--title); }
+.chip[aria-pressed="true"] { background: var(--title); color: var(--wall); border-color: var(--title); }
+.chip:disabled { opacity: 0.45; cursor: default; }
+
+.readout {
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--wall) 85%, transparent), 0 0 3px color-mix(in srgb, var(--wall) 60%, transparent);
+  position: absolute; z-index: 3;
+  right: var(--pad); top: calc(var(--head) + clamp(8px, 2vh, 24px));
+  text-align: right;
+  font: 400 14px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--hint);
+  pointer-events: none;
+}
+.readout strong {
+  display: block;
+  font: 400 clamp(30px, 3.4vw, 46px)/1 var(--serif);
+  font-variation-settings: "opsz" 144;
+  color: var(--title);
+}
+
+.hint {
+  position: absolute; z-index: 2;
+  right: var(--pad); top: calc(var(--head) + clamp(8px, 2vh, 24px) + 92px);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--hint);
+  white-space: nowrap; pointer-events: none;
+  transition: opacity .6s;
+}
+.hint::before {
+  content: ""; width: 26px; height: 1px; background: currentColor; opacity: .6;
+}
+.hint.gone { opacity: 0; }
+
+.fallback {
+  position: absolute; inset: 0; display: none; place-items: center;
+  padding: 40px; text-align: center; color: var(--hint);
+}
+.no-gl .fallback { display: grid; }
+
+/* ---------- Entrance ---------- */
+.entrance { --wall: #ece6da; --title: var(--ink); --hint: var(--ink-soft); display: grid; }
+.entrance__inner {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(24px, 5vw, 80px);
+  padding: calc(var(--head) + 4vh) var(--pad) 8vh;
+  min-height: 100svh;
+}
+.entrance h1 {
+  font: 380 clamp(52px, 8.2vw, 136px)/0.92 var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.entrance h1 em { font-style: italic; font-weight: 300; }
+.entrance .lede {
+  margin-top: 28px; max-width: 34ch;
+  font-size: clamp(17px, 1.4vw, 21px); line-height: 1.45; color: var(--ink-soft);
+}
+.entrance .lede b { color: var(--ink); font-weight: 500; }
+.blivet-big { width: 100%; height: auto; max-height: 62svh; color: var(--ink); overflow: visible; }
+.blivet-big path, .blivet-big ellipse {
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* The emblem draws itself, prong by prong, and the eye only notices the problem at the end */
+.blivet-big path, .blivet-big ellipse {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 1.6s cubic-bezier(.6,.05,.25,1) forwards;
+}
+.blivet-big ellipse:nth-of-type(2) { animation-delay: .12s; }
+.blivet-big ellipse:nth-of-type(3) { animation-delay: .24s; }
+.blivet-big path:nth-of-type(1) { animation-delay: .45s; }
+.blivet-big path:nth-of-type(2) { animation-delay: .55s; }
+.blivet-big path:nth-of-type(3) { animation-delay: .65s; }
+.blivet-big path:nth-of-type(4) { animation-delay: .75s; }
+.blivet-big path:nth-of-type(5) { animation-delay: .85s; }
+.blivet-big path:nth-of-type(6) { animation-delay: .95s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.blivet-caption { margin-top: 18px; font-size: 14px; color: var(--ink-soft); max-width: 46ch; }
+.plan {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+  border-top: 1px solid var(--line);
+}
+.plan a {
+  display: grid; gap: 4px; padding: 16px 16px 18px 0;
+  text-decoration: none; border-bottom: 1px solid var(--line);
+  min-height: 44px;
+}
+.plan a span { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.plan a strong { font: 400 20px/1.15 var(--serif); font-variation-settings: "opsz" 36; }
+.plan a:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* ---------- Per-room walls ---------- */
+.r-tribar   { --wall: #d6432d; --title: #fff6ee; --hint: #ffd9cc; }
+.r-tesser   { --wall: #070a1f; --title: #efeaff; --hint: #9ea4d6; }
+.r-klein    { --wall: #041c1a; --title: #e9fff8; --hint: #8cc7b8; }
+.r-box      { --wall: #cbc3d8; --title: #221c2e; --hint: #4f4760; }
+.r-hyper    { --wall: #0f1117; --title: #f4efe2; --hint: #a39f94; }
+.r-droste   { --wall: #123526; --title: #f6ecd2; --hint: #c9c09a; }
+.r-drift    { --wall: #bdb5a4; --title: #15130f; --hint: #3d3a32; }
+.r-after    { --wall: #808080; --title: #111; --hint: #2b2b2b; }
+.r-exit     { --wall: #15130f; --title: var(--paper); --hint: #a8a296; }
+
+.r-drift .wall-title, .r-after .wall-title { text-shadow: none; }
+.r-tesser .wall-title, .r-klein .wall-title, .r-hyper .wall-title, .r-droste .wall-title {
+  text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+}
+.r-droste .placard { box-shadow: 0 24px 50px -16px rgba(0,0,0,0.7); }
+
+/* Afterimage room: the whole wall is the instrument */
+.r-after .stage { cursor: crosshair; }
+.r-after.is-staring .wall-title,
+.r-after.is-staring .placard,
+.r-after.is-staring .controls,
+.r-after.is-staring .readout { opacity: 0; pointer-events: none; }
+.r-after .wall-title, .r-after .placard, .r-after .controls, .r-after .readout { transition: opacity .8s; }
+.is-staring-anywhere .masthead { opacity: 0; pointer-events: none; }
+.is-staring-anywhere { scroll-snap-type: none; }
+
+/* ---------- Exit: the gift shop ---------- */
+.exit__inner {
+  position: relative; z-index: 1;
+  padding: calc(var(--head) + 6vh) var(--pad) 6vh;
+  min-height: 100svh;
+  display: grid; align-content: space-between; gap: 48px;
+}
+.exit__head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 5vw, 80px); align-items: center;
+}
+.exit__way { margin-top: 24px; max-width: 38ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: var(--hint); }
+.stairs { margin: 0; }
+.stairs__frame { position: relative; aspect-ratio: 5 / 4; max-height: 62svh; margin-left: auto; }
+.stairs__frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stairs figcaption { margin-top: 10px; font-size: 13px; color: var(--hint); text-align: right; }
+.r-exit h2 {
+  font: 380 clamp(44px, 6.4vw, 104px)/0.95 var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.03em; max-width: 14ch;
+}
+.r-exit h2 em { font-style: italic; font-weight: 300; }
+.shop {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 48px);
+  border-top: 1px solid rgba(243, 239, 230, 0.18);
+}
+.shop li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
+  padding: 18px 0; border-bottom: 1px solid rgba(243, 239, 230, 0.18);
+}
+.shop strong { font: 400 20px/1.2 var(--serif); font-variation-settings: "opsz" 36; }
+.shop .price { font-variant-numeric: tabular-nums; white-space: nowrap; color: #f2c879; }
+.shop p { grid-column: 1 / -1; font-size: 14px; color: var(--hint); }
+.colophon {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px;
+  font-size: 14px; color: var(--hint);
+}
+.colophon a { text-underline-offset: 3px; }
+
+/* ---------- Room index dialog ---------- */
+.index {
+  width: min(720px, calc(100vw - 32px)); max-height: calc(100svh - 32px);
+  padding: 0; border: 0; background: var(--paper); color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
+}
+.index::backdrop { background: rgba(10, 9, 7, 0.55); backdrop-filter: blur(4px); }
+.index__in { padding: 28px clamp(20px, 4vw, 40px) 32px; }
+.index__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+.index h2 { font: 400 32px/1.1 var(--serif); font-variation-settings: "opsz" 72, "SOFT" 80; }
+.index ol a {
+  display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 12px; align-items: baseline;
+  padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; min-height: 44px;
+}
+.index ol a span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.index ol a strong { font: 400 21px/1.2 var(--serif); font-variation-settings: "opsz" 36; }
+.index ol a:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.btn-close {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; cursor: pointer;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 760px) {
+  :root { --head: 56px; }
+  .brand span { display: none; }
+  .where__now { max-width: 52vw; font-size: 13px; }
+  .entrance__inner { grid-template-columns: 1fr; padding-top: calc(var(--head) + 3vh); gap: 28px; }
+  .blivet-big { max-height: 32svh; }
+  .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .room:not(.entrance):not(.r-exit) { display: flex; flex-direction: column; min-height: auto; }
+  .room:not(.entrance):not(.r-exit) .stage { position: relative; height: 78svh; inset: auto; flex: none; }
+  .wall-title { font-size: clamp(34px, 10vw, 52px); max-width: 80vw; }
+  .readout { top: auto; bottom: 14px; right: var(--pad); max-width: 46vw; }
+  .readout strong { font-size: 28px; }
+  .hint { top: auto; right: auto; bottom: 16px; left: var(--pad); font-size: 13px; max-width: 44vw; white-space: normal; line-height: 1.3; }
+  .hint::before { width: 16px; }
+  .controls {
+    position: relative; right: auto; bottom: auto; max-width: none;
+    justify-content: flex-start; padding: 16px var(--pad) 0;
+  }
+  .placard {
+    position: relative; left: auto; bottom: auto; width: auto;
+    margin: 16px var(--pad) var(--pad);
+  }
+  .shop { grid-template-columns: 1fr; }
+  .exit__head { grid-template-columns: 1fr; }
+  .stairs figcaption { text-align: left; }
+}
+
+@media (min-width: 761px) and (max-height: 720px) {
+  .placard { padding: 16px 18px; width: min(340px, 40vw); }
+  .placard p { font-size: 14px; }
+  .placard dl { margin: 10px 0; }
+  .wall-title { font-size: clamp(34px, 4.4vw, 64px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: none; }
+  .blivet-big path, .blivet-big ellipse { animation: none; stroke-dashoffset: 0; }
+  .hint, .chip { transition: none; }
+}

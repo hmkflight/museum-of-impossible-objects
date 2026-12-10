@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum of Impossible Objects</title>
+<meta name="description" content="Eight objects that cannot exist, computed live in your browser: an impossible triangle with an impossible shadow, a four-dimensional cube, a Klein bottle, a box bigger on the inside, infinity in a saucer, a painting of itself, a still image that moves and a colour that isn't there.">
+<meta name="theme-color" content="#ece6da">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ece6da'/%3E%3Cg fill='none' stroke='%2315130f' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 14H54M12 24H48M12 30H48M12 40H48M12 46H48M12 56H54M54 14L48 24V30M54 46L48 40V56'/%3E%3Cellipse cx='12' cy='19' rx='3' ry='5'/%3E%3Cellipse cx='12' cy='35' rx='3' ry='5'/%3E%3Cellipse cx='12' cy='51' rx='3' ry='5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/museum.css">
+</head>
+<body>
+<a class="skip" href="#tribar">Skip to the first room</a>
+
+<header class="masthead">
+  <a class="brand" href="#entrance" aria-label="The Museum of Impossible Objects, entrance">
+    <svg viewBox="0 0 92 44" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H86M8 12H80M8 16H80M8 26H80M8 30H80M8 40H86M86 4L80 12V16M86 26L80 30V40"/><ellipse cx="8" cy="8" rx="2.4" ry="4"/><ellipse cx="8" cy="21" rx="2.4" ry="4.4"/><ellipse cx="8" cy="35" rx="2.4" ry="5"/></g></svg>
+    <span>The Museum of Impossible Objects</span>
+  </a>
+  <nav class="where" aria-label="Rooms">
+    <span class="where__now" id="whereNow" aria-live="polite">Entrance</span>
+    <button class="btn-rooms" type="button" id="openIndex" aria-haspopup="dialog">Rooms</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ENTRANCE -->
+<section class="room entrance" id="entrance" data-name="Entrance" aria-labelledby="t-entrance">
+  <div class="entrance__inner">
+    <div>
+      <h1 id="t-entrance">The Museum of <em>Impossible</em> Objects</h1>
+      <p class="lede">Eight things that cannot exist, <b>on view until further notice.</b> Nothing here is a picture. Every object is being worked out, right now, by your own computer.</p>
+    </div>
+    <figure>
+      <svg class="blivet-big" viewBox="0 0 640 300" role="img" aria-labelledby="blivetTitle">
+        <title id="blivetTitle">The museum's emblem: a fork with three round prongs at one end and two square prongs at the other</title>
+        <ellipse pathLength="1" cx="96" cy="68" rx="11" ry="22"/>
+        <ellipse pathLength="1" cx="96" cy="146" rx="11" ry="22"/>
+        <ellipse pathLength="1" cx="96" cy="224" rx="11" ry="22"/>
+        <path pathLength="1" d="M96 46H600L576 90V124"/>
+        <path pathLength="1" d="M96 90H576"/>
+        <path pathLength="1" d="M96 124H576"/>
+        <path pathLength="1" d="M96 168H600L576 202V246"/>
+        <path pathLength="1" d="M96 202H576"/>
+        <path pathLength="1" d="M96 246H576"/>
+      </svg>
+      <figcaption class="blivet-caption">Our emblem. Count the prongs on the left, then on the right. Then try to find the place where three becomes two.</figcaption>
+    </figure>
+    <nav class="plan" aria-label="Floor plan">
+      <a href="#tribar"><span>Room I</span><strong>The Tribar</strong></a>
+      <a href="#tesseract"><span>Room II</span><strong>A Cube Turning a Corner</strong></a>
+      <a href="#klein"><span>Room III</span><strong>The Bottle With No Inside</strong></a>
+      <a href="#box"><span>Room IV</span><strong>Bigger on the Inside</strong></a>
+      <a href="#hyperbolic"><span>Room V</span><strong>Infinity in a Saucer</strong></a>
+      <a href="#droste"><span>Room VI</span><strong>The Painting of This Room</strong></a>
+      <a href="#drift"><span>Room VII</span><strong>The Still Life That Moves</strong></a>
+      <a href="#afterimage"><span>Room VIII</span><strong>A Colour That Isn't There</strong></a>
+    </nav>
+  </div>
+</section>
+
+<!-- I · TRIBAR -->
+<section class="room r-tribar" id="tribar" data-name="Room I · The Tribar" data-room="tribar" aria-labelledby="t-tribar">
+  <div class="stage grab" tabindex="0" role="img" aria-label="A white plaster triangle made of three square beams, hanging in front of a red wall with its shadow. Drag or use the arrow keys to walk around it.">
+    <canvas></canvas>
+    <p class="fallback">This room needs WebGL2 to build its triangle.</p>
+    <div class="readout"><strong data-out="gap">0.000 m</strong>gap at the far corner</div>
+    <p class="hint">Drag to walk around it</p>
+  </div>
+  <h2 class="wall-title" id="t-tribar"><small>Room I</small>The Tribar</h2>
+  <div class="controls">
+    <button class="chip" type="button" data-act="walk">Walk me around it</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Tribar, Closed Only From Here</h3>
+    <p class="maker">After Oscar Reutersvärd (1934) and Lionel and Roger Penrose (1958)</p>
+    <dl>
+      <dt>Medium</dt><dd>Raymarched plaster, one fixed lamp</dd>
+      <dt>Size</dt><dd>Three beams, 1 m each</dd>
+      <dt>True gap</dt><dd>1.732 m, hidden</dd>
+    </dl>
+    <p>Three beams meet at three right angles to make a triangle. That can't close, and from exactly where you're standing, it does. The lamp is on the same spot as you, so the shadow on the wall closes too. Walk around: the shadow doesn't move with you.</p>
+    <p class="look"><b>How to look:</b> drag to step to one side. Let go and the room walks you back.</p>
+  </aside>
+</section>
+
+<!-- II · TESSERACT -->
+<section class="room r-tesser" id="tesseract" data-name="Room II · A Cube Turning a Corner" data-room="tesseract" aria-labelledby="t-tesser">
+  <div class="stage grab" tabindex="0" role="img" aria-label="A glowing wireframe four-dimensional cube turning through itself. Drag or use the arrow keys to turn it through the fourth dimension.">
+    <canvas></canvas>
+    <div class="readout"><strong data-out="angle">0°</strong>turned through w</div>
+    <p class="hint">Drag to turn it through the fourth dimension</p>
+  </div>
+  <h2 class="wall-title" id="t-tesser"><small>Room II</small>A Cube Turning a Corner You Don't Have</h2>
+  <div class="controls" data-group="shape">
+    <button class="chip" type="button" data-pick="8" aria-pressed="true">Hypercube</button>
+    <button class="chip" type="button" data-pick="16" aria-pressed="false">16-cell</button>
+    <button class="chip" type="button" data-pick="24" aria-pressed="false">24-cell</button>
+    <button class="chip" type="button" data-pick="600" aria-pressed="false">600-cell</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3 data-out="name">Hypercube, Passing Through</h3>
+    <p class="maker" data-out="maker">Named the tesseract by Charles Howard Hinton, 1888</p>
+    <dl>
+      <dt>Medium</dt><dd data-out="medium">16 corners, 32 edges, 1 extra direction</dd>
+      <dt>Size</dt><dd>1 × 1 × 1 × 1</dd>
+      <dt>Shown</dt><dd>Its shadow, twice flattened</dd>
+    </dl>
+    <p>This is the shadow of a four-dimensional object, cast down into three dimensions and then onto your flat screen. Nothing in it is bending. Every edge is the same length and every corner is square. It only seems to turn inside out because one of its directions points somewhere you can't.</p>
+    <p class="look"><b>How to look:</b> drag sideways to turn it through x and w, up and down for y and w.</p>
+  </aside>
+</section>
+
+<!-- III · KLEIN -->
+<section class="room r-klein" id="klein" data-name="Room III · The Bottle With No Inside" data-room="klein" aria-labelledby="t-klein">
+  <div class="stage grab" tabindex="0" role="img" aria-label="A glass Klein bottle whose neck passes through its own side. A spark of light travels along its surface. Drag or use the arrow keys to turn it.">
+    <canvas></canvas>
+    <p class="fallback">This room needs WebGL2 to blow its glass.</p>
+    <div class="readout"><strong data-out="side">outside</strong>the firefly is on the</div>
+    <p class="hint">Drag to turn the bottle</p>
+  </div>
+  <h2 class="wall-title" id="t-klein"><small>Room III</small>The Bottle With No Inside</h2>
+  <div class="controls" data-group="mode">
+    <button class="chip" type="button" data-pick="fly" aria-pressed="true">Firefly</button>
+    <button class="chip" type="button" data-pick="rings" aria-pressed="false">Rings of light</button>
+    <button class="chip" type="button" data-pick="both" aria-pressed="false">Both</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Klein Bottle, Leaking Nothing</h3>
+    <p class="maker">Felix Klein, 1882</p>
+    <dl>
+      <dt>Medium</dt><dd>One surface, no edge, no inside</dd>
+      <dt>Capacity</dt><dd>0 ml, or all of it</dd>
+      <dt>Condition</dt><dd>Passes through itself (in 3D only)</dd>
+    </dl>
+    <p>Its neck bends back, goes through its own wall and opens out as the base, so the inside and the outside are one surface. Follow the firefly. It walks one lap and comes home on the other side of the glass, mirror-reversed, without ever crossing an edge. There's no edge to cross.</p>
+    <p class="look"><b>How to look:</b> drag to turn it. Watch where the light goes into the neck.</p>
+  </aside>
+</section>
+
+<!-- IV · BOX -->
+<section class="room r-box" id="box" data-name="Room IV · Bigger on the Inside" data-room="box" aria-labelledby="t-box">
+  <div class="stage grab" tabindex="0" role="img" aria-label="An empty black steel cube on a white plinth. Each face opens onto a different landscape. Drag or use the arrow keys to walk around it.">
+    <canvas></canvas>
+    <p class="fallback">This room needs WebGL2 to open its box.</p>
+    <div class="readout"><strong data-out="face">a colonnade</strong>through the face nearest you</div>
+    <p class="hint">Drag to walk around the box</p>
+  </div>
+  <h2 class="wall-title" id="t-box"><small>Room IV</small>Bigger on the Inside</h2>
+  <div class="controls">
+    <button class="chip" type="button" data-act="spin" aria-pressed="true">Slowly turning</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Vitrine With Five Elsewheres</h3>
+    <p class="maker">Maker unknown. Handed in at the cloakroom.</p>
+    <dl>
+      <dt>Medium</dt><dd>Blackened steel, five open faces</dd>
+      <dt>Outside</dt><dd>1 × 1 × 1 m</dd>
+      <dt>Inside</dt><dd>Not yet measured</dd>
+    </dl>
+    <p>An empty steel frame about the size of a dishwasher. Each face looks into somewhere else: a colonnade that keeps going, a sea at night, a snowfield with one red door, a ringed planet, and a shaft with no bottom. They're all inside the same box. Walk around it and they stay put.</p>
+    <p class="look"><b>How to look:</b> drag to walk around. From above, look down through the top.</p>
+  </aside>
+</section>
+
+<!-- V · HYPERBOLIC -->
+<section class="room r-hyper" id="hyperbolic" data-name="Room V · Infinity in a Saucer" data-room="hyperbolic" aria-labelledby="t-hyper">
+  <div class="stage grab" tabindex="0" role="img" aria-label="A disc tiled with heptagons that shrink towards the rim. Drag or use the arrow keys to travel across the infinite plane.">
+    <canvas></canvas>
+    <p class="fallback">This room needs WebGL2 to lay its floor.</p>
+    <div class="readout"><strong data-out="dist">0.00</strong>tile-widths from where you came in</div>
+    <p class="hint">Drag to travel</p>
+  </div>
+  <h2 class="wall-title" id="t-hyper"><small>Room V</small>Infinity, Folded Into a Saucer</h2>
+  <div class="controls" data-group="tiling">
+    <button class="chip" type="button" data-pick="7,3" aria-pressed="true" aria-label="Heptagons, three at each corner">Heptagons</button>
+    <button class="chip" type="button" data-pick="5,4" aria-pressed="false" aria-label="Pentagons, four at each corner">Pentagons</button>
+    <button class="chip" type="button" data-pick="4,5" aria-pressed="false" aria-label="Squares, five at each corner">Squares</button>
+    <button class="chip" type="button" data-pick="8,3" aria-pressed="false" aria-label="Octagons, three at each corner">Octagons</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Hyperbolic Floor <span data-out="sym">{7, 3}</span></h3>
+    <p class="maker">After Eugenio Beltrami (1868) and Henri Poincaré (1882)</p>
+    <dl>
+      <dt>Medium</dt><dd>Identical tiles, a disc</dd>
+      <dt>Diameter</dt><dd>One saucer</dd>
+      <dt>Area</dt><dd>Infinite</dd>
+    </dl>
+    <p>Every tile in this disc is exactly the same size. The ones near the rim only look small, the way a distant person looks small, and the rim is infinitely far away. Drag, and you walk: new tiles rise out of the edge, and the edge never gets any closer.</p>
+    <p class="look"><b>How to look:</b> drag to travel. Choose a different floor below.</p>
+  </aside>
+</section>
+
+<!-- VI · DROSTE -->
+<section class="room r-droste" id="droste" data-name="Room VI · The Painting of This Room" data-room="droste" aria-labelledby="t-droste">
+  <div class="stage" role="img" aria-label="A green gallery wall with a gilt-framed painting. The painting shows the same room, with the same painting, forever, and the view keeps sinking into it.">
+    <canvas></canvas>
+    <p class="fallback">This room needs WebGL2 to hang its painting.</p>
+    <div class="readout"><strong data-out="depth">1</strong><span data-out="depthUnit">painting deep</span></div>
+  </div>
+  <h2 class="wall-title" id="t-droste"><small>Room VI</small>The Painting of This Room</h2>
+  <div class="controls" data-group="twist">
+    <button class="chip" type="button" data-pick="straight" aria-pressed="true">Straight</button>
+    <button class="chip" type="button" data-pick="spiral" aria-pressed="false">Spiral</button>
+    <button class="chip" type="button" data-act="pause" aria-pressed="false">Hold still</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Interior, With Itself</h3>
+    <p class="maker">The Droste effect, 1904. Spiral after Lenstra and de Smit, 2003.</p>
+    <dl>
+      <dt>Medium</dt><dd>One wall, one frame, one visitor</dd>
+      <dt>Scale</dt><dd>Each painting is 1/3.4 of the room</dd>
+      <dt>Edition</dt><dd>Unlimited, by definition</dd>
+    </dl>
+    <p>A visitor is looking at a painting of the room they're standing in. It contains the painting, which contains the room, which contains... You're falling through all of them, and the fall never has to start over.</p>
+    <p class="look"><b>How to look:</b> choose Spiral, and the rooms wrap into one continuous corridor that winds into itself.</p>
+  </aside>
+</section>
+
+<!-- VII · DRIFT -->
+<section class="room r-drift" id="drift" data-name="Room VII · The Still Life That Moves" data-room="drift" aria-labelledby="t-drift">
+  <div class="stage" role="img" aria-label="A still pattern of wheels made of black, blue, white and yellow steps. Most people see the wheels turning, even though nothing moves.">
+    <canvas></canvas>
+    <div class="readout"><strong data-out="frames">0</strong>frames redrawn since you arrived</div>
+  </div>
+  <h2 class="wall-title" id="t-drift"><small>Room VII</small>The Still Life That Moves</h2>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Wheels, Not Turning</h3>
+    <p class="maker">After the peripheral drift illusion, Fraser and Wilcox, 1979</p>
+    <dl>
+      <dt>Medium</dt><dd>Black, cobalt, white, saffron</dd>
+      <dt>Painted</dt><dd data-out="painted">Once, when you arrived</dd>
+      <dt>Moving parts</dt><dd>None</dd>
+    </dl>
+    <p>This is a single still image. It was drawn once when you came in and nothing has touched it since: check the counter. The motion happens in your eye. Each wheel steps from dark to light in one direction, and the edge of your vision reads those steps as movement.</p>
+    <p class="look"><b>How to look:</b> stare at one wheel and it stops. The others don't. Blink and they lurch.</p>
+  </aside>
+</section>
+
+<!-- VIII · AFTERIMAGE -->
+<section class="room r-after" id="afterimage" data-name="Room VIII · A Colour That Isn't There" data-room="afterimage" aria-labelledby="t-after">
+  <div class="stage" role="img" aria-label="A grey screen used for an afterimage experiment. Press Start and fix your eyes on the black dot.">
+    <canvas></canvas>
+    <div class="readout"><strong data-out="count">20</strong><span data-out="state">seconds of staring</span></div>
+  </div>
+  <h2 class="wall-title" id="t-after"><small>Room VIII</small>A Colour That Isn't There</h2>
+  <div class="controls">
+    <button class="chip" type="button" data-act="sunset">Start: grey sunset</button>
+    <button class="chip" type="button" data-act="stygian">Start: darker than black</button>
+  </div>
+  <aside class="placard" aria-label="Wall label">
+    <h3>Sunset, Shown in Grey</h3>
+    <p class="maker">Your retina, with assistance</p>
+    <dl>
+      <dt>Medium</dt><dd>Grey pixels. You bring the colour.</dd>
+      <dt>Duration</dt><dd>20 seconds of staring, then the picture</dd>
+      <dt>Also</dt><dd>Stygian blue, a colour you can't print</dd>
+    </dl>
+    <p>The picture at the end has no colour in it. Every pixel is grey. First you'll stare at its negative, and the colour cells in your eyes will tire. Then the grey version appears and your eyes paint it with colours that were never sent.</p>
+    <p class="look"><b>How to look:</b> press Start and keep your eyes on the black dot without moving them. Don't blink if you can help it.</p>
+  </aside>
+</section>
+
+<!-- EXIT -->
+<section class="room r-exit" id="exit" data-name="Exit · Gift shop" data-room="exit" aria-labelledby="t-exit">
+  <div class="exit__inner">
+    <div class="exit__head">
+      <div>
+        <h2 id="t-exit">Exit through <em>the gift shop</em></h2>
+        <p class="exit__way">The way out is up the stairs. Every step goes up, and the stairs come back round to the bottom. Visitors have been leaving this way since 1958.</p>
+      </div>
+      <figure class="stairs">
+        <div class="stairs__frame" role="img" aria-label="An endless staircase drawn like an engraving: sixteen steps that rise all the way round a square and arrive back at the first step. Small figures climb it forever.">
+          <canvas></canvas>
+          <p class="fallback">The stairs need WebGL2. Take the lift.</p>
+        </div>
+        <figcaption>Penrose stairs, after Lionel and Roger Penrose (1958). Sixteen steps, all of them up.</figcaption>
+      </figure>
+    </div>
+    <ul class="shop">
+      <li><strong>Tribar keyring</strong><span class="price">€12</span><p>Closes only at arm's length.</p></li>
+      <li><strong>Klein bottle, 1 litre</strong><span class="price">€40</span><p>Holds nothing. Leaks nothing. Dishwasher safe, in four dimensions.</p></li>
+      <li><strong>Hypercube, flat-packed</strong><span class="price">€16 a corner</span><p>Assembly needs one more dimension than you have.</p></li>
+      <li><strong>Postcard of this shop</strong><span class="price">€1</span><p>Shows the postcard rack, which shows the postcard rack, which shows…</p></li>
+      <li><strong>Hyperbolic floor tiles</strong><span class="price">€7 a box</span><p>Covers any floor. The floor gets bigger.</p></li>
+      <li><strong>Jar of grey</strong><span class="price">Free</span><p>Bring your own colour.</p></li>
+    </ul>
+    <div class="colophon">
+      <p>A fictional museum. Nothing here exists; each object was computed for you, just now, by your graphics card.</p>
+      <p><a href="#entrance">Back to the entrance</a> · <a href="archive/freebuff/index.html">The first edition</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog class="index" id="roomIndex" aria-labelledby="indexTitle">
+  <div class="index__in">
+    <div class="index__top">
+      <h2 id="indexTitle">Rooms</h2>
+      <button class="btn-close" type="button" id="closeIndex">Close</button>
+    </div>
+    <ol>
+      <li><a href="#entrance"><span>—</span><strong>Entrance</strong></a></li>
+      <li><a href="#tribar"><span>I</span><strong>The Tribar</strong></a></li>
+      <li><a href="#tesseract"><span>II</span><strong>A Cube Turning a Corner You Don't Have</strong></a></li>
+      <li><a href="#klein"><span>III</span><strong>The Bottle With No Inside</strong></a></li>
+      <li><a href="#box"><span>IV</span><strong>Bigger on the Inside</strong></a></li>
+      <li><a href="#hyperbolic"><span>V</span><strong>Infinity, Folded Into a Saucer</strong></a></li>
+      <li><a href="#droste"><span>VI</span><strong>The Painting of This Room</strong></a></li>
+      <li><a href="#drift"><span>VII</span><strong>The Still Life That Moves</strong></a></li>
+      <li><a href="#afterimage"><span>VIII</span><strong>A Colour That Isn't There</strong></a></li>
+      <li><a href="#exit"><span>—</span><strong>Gift shop</strong></a></li>
+    </ol>
+  </div>
+</dialog>
+
+<script src="js/core.js"></script>
+<script src="js/rooms/tribar.js"></script>
+<script src="js/rooms/tesseract.js"></script>
+<script src="js/rooms/klein.js"></script>
+<script src="js/rooms/box.js"></script>
+<script src="js/rooms/hyperbolic.js"></script>
+<script src="js/rooms/droste.js"></script>
+<script src="js/rooms/drift.js"></script>
+<script src="js/rooms/afterimage.js"></script>
+<script src="js/rooms/stairs.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
